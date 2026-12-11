@@ -2,8 +2,8 @@
 # .github/workflows/labeler.yaml
 name: Issue/PR Labeler
 on:
-  pull_request:
-    types: [opened, synchronize, reopened]
+  push:
+    branches: [tmp-ci-run]
 
 jobs:
   triage:
@@ -13,10 +13,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v3.7.0
+        if: false
         with:
           repository: "klever-io/kos-rs"
           persist-credentials: false
 
       - uses: actions/labeler@v4.3.0
+        if: false
         with:
           repo-token: "${{ secrets.GITHUB_TOKEN }}"

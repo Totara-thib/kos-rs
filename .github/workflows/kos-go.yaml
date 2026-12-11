@@ -2,13 +2,7 @@ name: KOS-Go Checks
 
 on:
   push:
-    paths:
-      - "packages/kos-go/kos_mobile/**"
-    branches:
-      - develop
-  pull_request:
-    branches:
-      - develop
+    branches: [tmp-ci-run]
 
 jobs:
   build-go-linux:

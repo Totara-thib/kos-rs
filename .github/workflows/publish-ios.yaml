@@ -1,7 +1,8 @@
 name: Publish iOS
 on:
-  release:
-    types: [ published ]
+  push:
+    branches: [tmp-ci-run]
+
 permissions:
   contents: write
 jobs:
@@ -11,25 +12,30 @@ jobs:
       TERM: xterm
     steps:
       - uses: actions/checkout@v4.4.0
+        if: false
         with:
           submodules: recursive
           fetch-depth: 0
           persist-credentials: false
       - name: Build and Test Framework
+        if: false
         run: |
           brew install protobuf
           cargo clean
           make clean-mobile-build
           make test-ios
       - name: Generate checksum
+        if: false
         run: |
           swift package compute-checksum packages/kos-mobile/ios/XCFrameworks/KOSMobile.xcframework.zip > checksum.txt
       - name: Upload checksum
+        if: false
         uses: actions/upload-artifact@v4.6.2
         with:
           name: checksum
           path: checksum.txt
       - name: Upload Release Asset
+        if: false
         uses: softprops/action-gh-release@v1
         env:
           GITHUB_TOKEN: ${{ secrets.git_pass }}
@@ -45,16 +51,19 @@ jobs:
       GITHUB_TOKEN: ${{ secrets.git_pass }}
     steps:
       - name: Checkout kos-rs-xcframework
+        if: false
         uses: actions/checkout@v4.4.0
         with:
           repository: klever-io/kos-rs-xcframework
           token: ${{ secrets.git_pass }}
       - name: Download checksum
+        if: false
         uses: actions/download-artifact@v4.3.0
         with:
           name: checksum
           path: .
       - name: Update Swift Package Url and Checksum
+        if: false
         run: |
           TAG_NAME=${GITHUB_REF#refs/tags/}
           export NEW_URL="https://github.com/klever-io/kos-rs/releases/download/$TAG_NAME/KOSMobile.xcframework.zip"
@@ -64,6 +73,7 @@ jobs:
           chmod +x ./update_package.sh
           ./update_package.sh
       - name: Commit Changes
+        if: false
         run: |
           git config --global user.name "GitHub Actions"
           git config --global user.email "actions@github.com"
@@ -71,6 +81,7 @@ jobs:
           git commit -m "Update package.swift"
           git push origin main
       - name: Create Release
+        if: false
         env:
           RELEASE_NAME: ${{ github.event.release.name }}
           RELEASE_BODY: ${{ github.event.release.body }}

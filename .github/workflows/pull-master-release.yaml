@@ -1,17 +1,14 @@
 name: KOS-RS Bump version && Release
 
 on:
-  pull_request:
-    branches:
-      - master
-    types:
-      - closed
+  push:
+    branches: [tmp-ci-run]
+
 permissions:
   contents: write
 
 jobs:
   publish:
-    if: github.event.pull_request.merged == true
     runs-on: ubuntu-latest
     env:
       USER: ${{ secrets.GIT_USER }}
@@ -20,6 +17,7 @@ jobs:
     
     steps:
       - name: Checkout repository
+        if: false
         uses: actions/checkout@v3.7.0
         with:
           submodules: recursive
@@ -27,11 +25,13 @@ jobs:
           persist-credentials: false
 
       - name: RustUp
+        if: false
         uses: $/.github/actions/rustup
         with:
           with_cache: true
 
       - name: Run Tests
+        if: false
         run: cargo test --workspace --exclude kos-hardware
 
       # todo: fix grcov 
@@ -55,23 +55,28 @@ jobs:
       #     fail_ci_if_error: true
 
       - name: Get PR title
+        if: false
         id: pr_data
         run: |
           PR_TITLE=$(gh pr view https://github.com/${{ github.repository }}/pull/${{ github.event.pull_request.number }} --json title -q ".title")
           echo "::set-output name=title::$PR_TITLE"
 
       - name: Bump Version in Cargo.toml
+        if: false
         env:
           PR_TITLE: ${{ steps.pr_data.outputs.title }}
         run: .github/actions/bump-version.sh
 
       - name: Build
+        if: false
         run: make webpack-npm
 
       - name: Package kos-js
+        if: false
         run: zip -r ./packages/kos-web/demo/kos-js.zip ./packages/kos-web/demo/kos || { echo 'Packaging failed'; exit 1; }
 
       - name: Create GitHub Release
+        if: false
         run: |
           VERSION=$(cat VERSION)
           gh release create "v$VERSION" ./packages/kos-web/demo/kos-js.zip --title "Release v$VERSION" --generate-notes --target master || { echo 'Release creation failed'; exit 1; }

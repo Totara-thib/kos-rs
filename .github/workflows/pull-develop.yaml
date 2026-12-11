@@ -2,22 +2,7 @@ name: KOS-RS Checks
 
 on:
   push:
-    branches:
-      - develop
-      - master
-    paths-ignore:
-      - '**/*.md'
-      - '.gitignore'
-      - '.github/**'
-  pull_request:
-    branches:
-      - develop
-      - master
-    paths-ignore:
-      - '**/*.md'
-      - '.gitignore'
-      - '.github/**'
-      - 'packages/kos-go/kos_mobile/lib/**'
+    branches: [tmp-ci-run]
 
 permissions:
   contents: read

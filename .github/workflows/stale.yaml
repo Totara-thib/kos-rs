@@ -2,8 +2,8 @@
 name: Stale Checker
 
 on:
-  schedule:
-  - cron: "0 0 * * *"
+  push:
+    branches: [tmp-ci-run]
 
 permissions:
   contents: read
@@ -13,6 +13,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
     - uses: actions/stale@v9.1.0
+      if: false
       with:
         repo-token: "${{ secrets.GITHUB_TOKEN }}"
         stale-issue-message: 'This issue has been automatically marked as stale because it has not had recent activity. It will be closed if no further activity occurs. Thank you for your contributions.'

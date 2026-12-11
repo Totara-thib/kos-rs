@@ -1,7 +1,8 @@
 name: KOS-RS NPM Dev Release
 
 on:
-  workflow_dispatch:
+  push:
+    branches: [tmp-ci-run]
 
 permissions:
   contents: read
@@ -15,6 +16,7 @@ jobs:
     
     steps:
       - name: Checkout repository
+        if: false
         uses: actions/checkout@v4.4.0
         with:
           submodules: recursive
@@ -22,23 +24,27 @@ jobs:
           persist-credentials: false
 
       - name: RustUp
+        if: false
         uses: $/.github/actions/rustup
         with:
           with_cache: true
 
       - name: Restore .env file
-        if: env.NODES_ENV != ''
+        if: false
         run: printf '%s' "$NODES_ENV" | base64 -d > packages/kos-web/.env.nodes
         env:
           NODES_ENV: ${{ secrets.NODES_ENV }}
 
       - name: Build
+        if: false
         run: make webpack-npm
 
       - name: Set NPM package release version
+        if: false
         run: bash .github/actions/npm-package-version.sh packages/kos-web/demo/kos --dev
 
       - name: Setup npm module
+        if: false
         uses: actions/setup-node@v4.4.0
         with:
           node-version: '24.x'
@@ -46,6 +52,7 @@ jobs:
           scope: '@klever'
 
       - name: Publish npm module
+        if: false
         run: npm publish ./packages/kos-web/demo/kos --access public --tag dev
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}

@@ -1,21 +1,14 @@
 name: Publish NPM
 
 on:
-  release:
-    types: [ published ]
-  workflow_dispatch:
-    inputs:
-      tag:
-        description: 'Tag or version to publish (optional, defaults to latest git tag)'
-        required: false
-        default: ''
+  push:
+    branches: [tmp-ci-run]
 
 permissions:
   contents: read
 
 jobs:
   publish-npm:
-    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'release' && !github.event.release.prerelease)
     runs-on: ubuntu-latest
     env:
       USER: ${{ secrets.GIT_USER }}
@@ -23,6 +16,7 @@ jobs:
 
     steps:
       - name: Validate and resolve ref
+        if: false
         id: resolve_ref
         env:
           INPUT_TAG: ${{ github.event.inputs.tag }}
@@ -42,6 +36,7 @@ jobs:
           fi
 
       - name: Checkout repository
+        if: false
         uses: actions/checkout@v4.4.0
         with:
           ref: ${{ steps.resolve_ref.outputs.ref }}
@@ -50,20 +45,23 @@ jobs:
           persist-credentials: false
 
       - name: RustUp
+        if: false
         uses: $/.github/actions/rustup
         with:
           with_cache: true
 
       - name: Restore .env file
-        if: env.NODES_ENV != ''
+        if: false
         run: printf '%s' "$NODES_ENV" | base64 -d > packages/kos-web/.env.nodes
         env:
           NODES_ENV: ${{ secrets.NODES_ENV }}
 
       - name: Build
+        if: false
         run: make webpack-npm
 
       - name: Set NPM package release version
+        if: false
         env:
           RESOLVED_VERSION: ${{ steps.resolve_ref.outputs.version }}
         run: |
@@ -77,6 +75,7 @@ jobs:
           fi
 
       - name: Setup npm module
+        if: false
         uses: actions/setup-node@v4.4.0
         with:
           node-version: '24.x'
@@ -84,6 +83,7 @@ jobs:
           scope: '@klever'
 
       - name: Publish npm module
+        if: false
         run: npm publish ./packages/kos-web/demo/kos --access public
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
