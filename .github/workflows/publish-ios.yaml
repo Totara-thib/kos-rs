@@ -7,7 +7,7 @@ permissions:
   contents: write
 jobs:
   upload-xcframework:
-    runs-on: [ "macos-14" ]
+    runs-on: ubuntu-latest
     env:
       TERM: xterm
     steps:
@@ -45,7 +45,7 @@ jobs:
 
   create-ios-release:
     needs: upload-xcframework
-    runs-on: [ "macos-14" ]
+    runs-on: ubuntu-latest
     env:
       TERM: xterm
       GITHUB_TOKEN: ${{ secrets.git_pass }}
